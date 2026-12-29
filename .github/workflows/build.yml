@@ -26,7 +26,7 @@ jobs:
           VERSION="$(tr -d '[:space:]' < VERSION)"
           echo "Detected VERSION: $VERSION"
           PKG_VER="$(node -p "require('./package.json').version")"
-          HDR_VER="$(grep -oE 'APP_VERSION "[0-9]+\.[0-9]+\.[0-9]+[^"]*"' homebrew/include/version.h | cut -d'"' -f2)"
+          HDR_VER="$(grep -oE 'APP_VERSION[[:space:]]+"[0-9]+\.[0-9]+\.[0-9]+[^"]*"' homebrew/include/version.h | cut -d'"' -f2)"
           CMAKE_VER="$(grep -oE 'project\(philips_remote VERSION [0-9]+\.[0-9]+\.[0-9]+' homebrew/CMakeLists.txt | awk '{print $3}')"
           echo "package.json: $PKG_VER | version.h: $HDR_VER | CMakeLists.txt: $CMAKE_VER"
           if [ "$VERSION" != "$PKG_VER" ] || [ "$VERSION" != "$HDR_VER" ] || [ "$VERSION" != "$CMAKE_VER" ]; then
