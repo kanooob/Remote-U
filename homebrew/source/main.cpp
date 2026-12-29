@@ -7,7 +7,6 @@
 #include <coreinit/thread.h>
 #include <curl/curl.h>
 #include <nn/ac.h>
-#include <nsysnet/socket.h>
 #include <vpad/input.h>
 #include <whb/proc.h>
 
@@ -46,12 +45,10 @@ int main(int argc, char** argv) {
 
     WHBProcInit();
     nn::ac::Initialize();
-    socket_lib_init();
     curl_global_init(CURL_GLOBAL_DEFAULT);
 
     if (!pr_gfx::init()) {
         curl_global_cleanup();
-        socket_lib_finish();
         nn::ac::Finalize();
         WHBProcShutdown();
         return 1;
@@ -92,7 +89,6 @@ int main(int argc, char** argv) {
 
     pr_gfx::shutdown();
     curl_global_cleanup();
-    socket_lib_finish();
     nn::ac::Finalize();
     WHBProcShutdown();
     return 0;
