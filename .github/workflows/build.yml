@@ -47,7 +47,7 @@ jobs:
 
       - name: Ensure wut, libcurl and mbedTLS portlibs are installed
         run: |
-          dkp-pacman -Sy --needed --noconfirm wiiu-dev wiiu-curl wiiu-mbedtls wiiu-zlib
+          dkp-pacman -Sy --needed --noconfirm wiiu-dev wiiu-curl wiiu-mbedtls
 
       - name: Configure CMake (devkitPPC + wut)
         run: |
