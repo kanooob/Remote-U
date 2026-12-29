@@ -55,6 +55,8 @@ target_link_libraries(philips_remote PRIVATE
   mbedtls
   mbedx509
   mbedcrypto
+  brotlidec
+  brotlicommon
   z
   m
 )
