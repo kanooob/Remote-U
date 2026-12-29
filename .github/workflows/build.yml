@@ -1,0 +1,78 @@
+name: Build Wii U WUHB
+
+on:
+  push:
+    branches: ["main", "master"]
+    tags: ["v*"]
+  pull_request:
+    branches: ["main", "master"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  verify-version:
+    runs-on: ubuntu-latest
+    outputs:
+      version: ${{ steps.check.outputs.version }}
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Verify synchronized SimVer version
+        id: check
+        run: |
+          VERSION="$(tr -d '[:space:]' < VERSION)"
+          echo "Detected VERSION: $VERSION"
+          PKG_VER="$(node -p "require('./package.json').version")"
+          HDR_VER="$(grep -oE 'APP_VERSION "[0-9]+\.[0-9]+\.[0-9]+[^"]*"' homebrew/include/version.h | cut -d'"' -f2)"
+          CMAKE_VER="$(grep -oE 'project\(philips_remote VERSION [0-9]+\.[0-9]+\.[0-9]+' homebrew/CMakeLists.txt | awk '{print $3}')"
+          echo "package.json: $PKG_VER | version.h: $HDR_VER | CMakeLists.txt: $CMAKE_VER"
+          if [ "$VERSION" != "$PKG_VER" ] || [ "$VERSION" != "$HDR_VER" ] || [ "$VERSION" != "$CMAKE_VER" ]; then
+            echo "Version mismatch detected!" >&2
+            exit 1
+          fi
+          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+
+  build-wuhb:
+    needs: verify-version
+    runs-on: ubuntu-latest
+    container:
+      image: devkitpro/devkitppc:latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Ensure wut, libcurl and mbedTLS portlibs are installed
+        run: |
+          dkp-pacman -Sy --needed --noconfirm wiiu-dev wiiu-curl wiiu-mbedtls wiiu-zlib
+
+      - name: Configure CMake (devkitPPC + wut)
+        run: |
+          cmake -B homebrew/build -S homebrew \
+            -DCMAKE_BUILD_TYPE=Release \
+            -DCMAKE_TOOLCHAIN_FILE="${DEVKITPRO}/wut/share/wut.toolchain.cmake"
+
+      - name: Build .rpx and .wuhb
+        run: |
+          cmake --build homebrew/build --parallel "$(nproc)"
+          ls -lh homebrew/build/*.wuhb homebrew/build/*.rpx
+
+      - name: Upload WUHB artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: philips-remote-wiiu-v${{ needs.verify-version.outputs.version }}
+          path: |
+            homebrew/build/philips-remote.wuhb
+            homebrew/build/philips_remote.rpx
+          if-no-files-found: error
+
+      - name: Attach WUHB to GitHub Release on tag
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: |
+            homebrew/build/philips-remote.wuhb
+            homebrew/build/philips_remote.rpx

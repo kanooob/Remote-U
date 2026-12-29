@@ -1,0 +1,6 @@
+{
+  "name": "Philips Remote Wii U",
+  "description": "Homebrew Wii U Aroma (.wuhb) : télécommande Philips JointSPACE sur l'écran tactile du GamePad, avec détection réseau, appairage PIN, aide IR et aperçu web interactif.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

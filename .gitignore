@@ -1,0 +1,22 @@
+# Node / Vite companion web page
+node_modules/
+dist/
+.env
+.env.local
+.DS_Store
+
+# Wii U / devkitPPC / CMake build artifacts
+build/
+homebrew/build/
+*.elf
+*.rpx
+*.wuhb
+*.o
+*.d
+*.map
+*.lst
+
+# Local SD runtime secrets / config (never commit user credentials)
+config.ini
+secret.txt
+credentials.ini
