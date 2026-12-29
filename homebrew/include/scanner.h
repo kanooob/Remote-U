@@ -25,8 +25,8 @@ public:
     std::vector<TvEntry> results() const;
 
 private:
-    static int coordinatorEntry(int argc, const char** argv);
-    static int workerEntry(int argc, const char** argv);
+    static int coordinatorEntry(int argc, void* argv);
+    static int workerEntry(int argc, void* argv);
     void runCoordinator();
 
     struct Impl;
