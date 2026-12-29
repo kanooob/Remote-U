@@ -138,7 +138,7 @@ bool LanScanner::start() {
         &impl_->coordinatorThread,
         &LanScanner::coordinatorEntry,
         1,
-        reinterpret_cast<const char**>(this),
+        this,
         impl_->coordinatorStack + kThreadStackSize,
         kThreadStackSize,
         16,
@@ -211,16 +211,16 @@ std::vector<TvEntry> LanScanner::results() const {
     return copy;
 }
 
-int LanScanner::coordinatorEntry(int argc, const char** argv) {
+int LanScanner::coordinatorEntry(int argc, void* argv) {
     (void)argc;
-    auto* self = reinterpret_cast<LanScanner*>(const_cast<char**>(argv));
+    auto* self = static_cast<LanScanner*>(argv);
     self->runCoordinator();
     return 0;
 }
 
-int LanScanner::workerEntry(int argc, const char** argv) {
+int LanScanner::workerEntry(int argc, void* argv) {
     (void)argc;
-    auto* impl = reinterpret_cast<Impl*>(const_cast<char**>(argv));
+    auto* impl = static_cast<Impl*>(argv);
 
     while (!impl->cancelFlag.load()) {
         int host = impl->nextHost.fetch_add(1);
@@ -296,7 +296,7 @@ void LanScanner::runCoordinator() {
             &workers[i].thread,
             &LanScanner::workerEntry,
             1,
-            reinterpret_cast<const char**>(impl_),
+            impl_,
             workers[i].stack + kThreadStackSize,
             kThreadStackSize,
             18,
